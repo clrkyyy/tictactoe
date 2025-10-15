@@ -1,0 +1,165 @@
+<div class="animated-bg"></div>
+
+<!-- Floating particles -->
+<div class="particle"></div>
+<div class="particle"></div>
+<div class="particle"></div>
+<div class="particle"></div>
+<div class="particle"></div>
+<div class="particle"></div>
+
+<div class="flex items-center justify-center min-h-screen p-4 gap-6 relative z-10">
+  <!-- LEFT SIDE - Player X Stats -->
+  <p-card class="player-card flex-shrink-0 w-64 h-fit shadow-2xl">
+    <div class="flex flex-col items-center gap-4">
+      <!-- Player Avatar/Icon -->
+      <div class="w-24 h-24 rounded-full flex items-center justify-center text-5xl font-bold"
+        [ngClass]="game.currentPlayer === 'X' && !winner ? 'bg-cyan-500/20 ring-4 ring-cyan-500 text-cyan-400' : 'bg-gray-700/50 text-cyan-400/50'">
+        X
+      </div>
+
+      <!-- Player Name -->
+      <div class="text-center">
+        <h3 class="text-2xl font-bold text-cyan-400">Player 1</h3>
+        <p class="text-sm text-gray-400 mt-1">Team Cyan</p>
+      </div>
+
+      <!-- Score Display -->
+      <div class="w-full bg-gray-800/50 rounded-lg p-4 text-center border border-cyan-500/30">
+        <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Wins</p>
+        <p class="text-4xl font-bold text-cyan-400" [ngClass]="{'score-pulse': winner === 'X'}">
+          {{ game.scores.X }}
+        </p>
+      </div>
+
+      <!-- Status Badge -->
+      <div *ngIf="game.currentPlayer === 'X' && !winner"
+        class="bg-cyan-500 text-white px-4 py-2 rounded-full text-sm font-semibold animate-pulse">
+        Your Turn!
+      </div>
+      <div *ngIf="winner === 'X'"
+        class="bg-green-500 text-white px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2 trophy-bounce">
+        <i class="pi pi-trophy"></i> Winner!
+      </div>
+    </div>
+  </p-card>
+
+  <!-- CENTER - Game Board -->
+  <div class="flex flex-col items-center gap-6">
+    <!-- Game Title with Glowing Border Effect -->
+    <div class="text-center">
+      <div class="glowing-title">
+        <h1 class="text-5xl font-bold">
+          Tic Tac Toe
+        </h1>
+      </div>
+      <p class="text-gray-400 mt-2">First to 3 in a row wins!</p>
+    </div>
+
+    <!-- Game Board Card -->
+    <p-card class="shadow-2xl">
+      <!-- Game Status Bar -->
+      <div class="text-center mb-6 min-h-[40px]">
+        <div *ngIf="message === 'It\'s a draw!'"
+          class="bg-yellow-500/20 border border-yellow-500 text-yellow-400 px-6 py-3 rounded-lg inline-flex items-center gap-2">
+          <i class="pi pi-minus-circle text-xl"></i>
+          <span class="text-lg font-semibold">It's a Draw!</span>
+        </div>
+
+        <div *ngIf="winner && message !== 'It\'s a draw!'"
+          class="bg-green-500/20 border border-green-500 text-green-400 px-6 py-3 rounded-lg inline-flex items-center gap-2">
+          <i class="pi pi-check-circle text-xl"></i>
+          <span class="text-lg font-semibold">{{ winner === 'X' ? 'Player 1' : 'Player 2' }} Wins!</span>
+        </div>
+
+        <div *ngIf="!winner && message !== 'It\'s a draw!'"
+          class="text-gray-300 px-6 py-3 inline-flex items-center gap-2">
+          <i class="pi pi-clock text-lg" [ngClass]="game.currentPlayer === 'X' ? 'text-cyan-400' : 'text-pink-400'"></i>
+          <span class="text-lg">
+            <span class="font-semibold" [ngClass]="game.currentPlayer === 'X' ? 'text-cyan-400' : 'text-pink-400'">
+              {{ game.currentPlayer === 'X' ? 'Player 1' : 'Player 2' }}
+            </span>
+            <span class="text-gray-400">'s turn</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- 3x3 Grid -->
+      <div class="grid grid-cols-3 gap-4 mb-6">
+        @for (cell of game.gameBoard; track $index) {
+          <div
+            pRipple
+            (click)="handleCellClick($index)"
+            class="game-cell w-28 h-28 flex items-center justify-center text-6xl font-bold rounded-2xl cursor-pointer border-2 transition-all duration-200"
+            [ngClass]="{
+              'bg-gray-800 border-gray-700': cell === '',
+              'bg-cyan-900/30 border-cyan-500 text-cyan-400': cell === 'X' && !shouldAnimate($index),
+              'bg-pink-900/30 border-pink-500 text-pink-400': cell === 'O' && !shouldAnimate($index),
+              'animate-flip bg-cyan-900/30 border-cyan-500 text-cyan-400 filled': cell === 'X' && shouldAnimate($index),
+              'animate-flip bg-pink-900/30 border-pink-500 text-pink-400 filled': cell === 'O' && shouldAnimate($index),
+              'filled': cell !== '',
+              'winner-glow': winningCombo?.includes($index),
+              'cursor-not-allowed opacity-50': winner
+            }">
+            <span *ngIf="cell" class="drop-shadow-[0_0_10px_currentColor]">{{ cell }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Control Buttons -->
+      <div class="flex gap-3 justify-center">
+        <p-button
+          label="New Game"
+          icon="pi pi-refresh"
+          styleClass="p-button-lg p-button-outlined"
+          [style]="{'border-color': 'rgb(139 92 246)', 'color': 'rgb(139 92 246)'}"
+          (click)="resetGame()"
+          pRipple>
+        </p-button>
+        <p-button
+          label="Reset Scores"
+          icon="pi pi-trash"
+          severity="danger"
+          styleClass="p-button-lg p-button-outlined"
+          (click)="resetScores()"
+          pRipple>
+        </p-button>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- RIGHT SIDE - Player O Stats -->
+  <p-card class="player-card flex-shrink-0 w-64 h-fit shadow-2xl">
+    <div class="flex flex-col items-center gap-4">
+      <!-- Player Avatar/Icon -->
+      <div class="w-24 h-24 rounded-full flex items-center justify-center text-5xl font-bold"
+        [ngClass]="game.currentPlayer === 'O' && !winner ? 'bg-pink-500/20 ring-4 ring-pink-500 text-pink-400' : 'bg-gray-700/50 text-pink-400/50'">
+        O
+      </div>
+
+      <!-- Player Name -->
+      <div class="text-center">
+        <h3 class="text-2xl font-bold text-pink-400">Player 2</h3>
+        <p class="text-sm text-gray-400 mt-1">Team Pink</p>
+      </div>
+
+      <!-- Score Display -->
+      <div class="w-full bg-gray-800/50 rounded-lg p-4 text-center border border-pink-500/30">
+        <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Wins</p>
+        <p class="text-4xl font-bold text-pink-400" [ngClass]="{'score-pulse': winner === 'O'}">
+          {{ game.scores.O }}
+        </p>
+      </div>
+
+      <!-- Status Badge -->
+      <div *ngIf="game.currentPlayer === 'O' && !winner"
+        class="bg-pink-500 text-white px-4 py-2 rounded-full text-sm font-semibold animate-pulse">
+        Your Turn!
+      </div>
+      <div *ngIf="winner === 'O'"
+        class="bg-green-500 text-white px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2 trophy-bounce">
+        <i class="pi pi-trophy"></i> Winner!
+      </div>
+    </div>
+  </p-card>
+</div>
